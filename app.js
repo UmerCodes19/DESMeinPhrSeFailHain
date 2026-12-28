@@ -22,6 +22,9 @@
   const els = {
     html: document.documentElement,
     body: document.body,
+    siteHeader: document.querySelector(".site-header"),
+    headerTop: document.querySelector(".header-top"),
+    mobileToolsToggle: document.getElementById("mobile-tools-toggle"),
     sectionIndicator: document.getElementById("section-indicator"),
     tabButtons: Array.from(document.querySelectorAll(".tab-btn")),
     panels: {
@@ -56,7 +59,9 @@
     diagramsContainer: document.getElementById("diagrams-container"),
     diagQuickBar: document.getElementById("diag-quick-bar"),
     diagFilterInput: document.getElementById("diag-filter-input"),
-    diagVisibleCount: document.getElementById("diag-visible-count")
+    diagVisibleCount: document.getElementById("diag-visible-count"),
+    diagExpandAll: document.getElementById("diag-expand-all"),
+    diagCollapseAll: document.getElementById("diag-collapse-all")
   };
 
   /* ---------- Utilities ---------- */
@@ -366,24 +371,66 @@
   }
 
   /* ---------- Render Tab 4: Extracted Lecture Diagrams ---------- */
+  function setDiagramGroupOpen(grp, open) {
+    if (!grp) return;
+    const btn = grp.querySelector(".diagram-group-toggle");
+    const body = grp.querySelector(".diagram-group-body");
+    const lbl = grp.querySelector(".toggle-state-label");
+    if (!btn || !body) return;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    body.hidden = !open;
+    if (lbl) lbl.textContent = open ? "Collapse" : "Expand";
+  }
+
+  function updateDiagramQuickBarActive(activeLecId) {
+    if (!els.diagQuickBar) return;
+    els.diagQuickBar.querySelectorAll("[data-diag-switch]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.diagSwitch === activeLecId);
+    });
+  }
+
+  function switchDiagramLecture(lecId) {
+    if (!els.diagramsContainer) return;
+    if (els.diagFilterInput && els.diagFilterInput.value.trim()) {
+      els.diagFilterInput.value = "";
+      filterDiagrams("");
+    }
+    const groups = els.diagramsContainer.querySelectorAll(".diagram-group");
+    groups.forEach((grp) => {
+      setDiagramGroupOpen(grp, grp.id === lecId);
+    });
+    state.expandedDiagramLectures.clear();
+    state.expandedDiagramLectures.add(lecId);
+    if (state.activeTab === "diagrams") {
+      renderSidebar();
+    }
+    updateDiagramQuickBarActive(lecId);
+    const target = document.getElementById(lecId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function renderDiagrams() {
     if (!els.diagramsContainer) return;
 
     const totalDiagrams = DIAGRAMS.reduce((acc, g) => acc + g.items.length, 0);
 
     if (els.diagQuickBar) {
-      els.diagQuickBar.innerHTML = DIAGRAMS.map((grp) => {
+      els.diagQuickBar.innerHTML = DIAGRAMS.map((grp, idx) => {
         const nums = grp.lectureLabel.match(/\d+/g);
         const shortLabel = nums && nums.length > 1
           ? `L${nums.join(" & L")} (${grp.items.length})`
           : nums
             ? `L${nums[0]} (${grp.items.length})`
             : grp.lectureLabel;
-        return `<a class="lecture-jump-link" href="#${escapeHtml(grp.lectureId)}">${escapeHtml(shortLabel)}</a>`;
+        return `<button type="button" class="lecture-jump-link${idx === 0 ? " active" : ""}" data-diag-switch="${escapeHtml(grp.lectureId)}">${escapeHtml(shortLabel)}</button>`;
       }).join("");
     }
 
-    els.diagramsContainer.innerHTML = DIAGRAMS.map((grp) => {
+    els.diagramsContainer.innerHTML = DIAGRAMS.map((grp, grpIdx) => {
+      const isOpen = grpIdx === 0;
+      const bodyId = `body-${grp.lectureId}`;
       const cardsHtml = grp.items
         .map((item) => {
           const searchBlob = [
@@ -430,11 +477,16 @@
 
       return `
         <section class="diagram-group" id="${escapeHtml(grp.lectureId)}" aria-labelledby="heading-${escapeHtml(grp.lectureId)}">
-          <header class="diagram-group-header">
-            <h2 class="diagram-group-title" id="heading-${escapeHtml(grp.lectureId)}">${escapeHtml(grp.lectureLabel)}</h2>
-            <span class="diagram-group-count">${grp.items.length} diagram${grp.items.length === 1 ? "" : "s"}</span>
-          </header>
-          ${cardsHtml}
+          <button type="button" class="diagram-group-toggle" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="${bodyId}">
+            <span class="diagram-group-title" id="heading-${escapeHtml(grp.lectureId)}">${escapeHtml(grp.lectureLabel)}</span>
+            <span class="diagram-group-meta">
+              <span class="diagram-group-count">${grp.items.length} diagram${grp.items.length === 1 ? "" : "s"}</span>
+              <span class="toggle-state-label">${isOpen ? "Collapse" : "Expand"}</span>
+            </span>
+          </button>
+          <div id="${bodyId}" class="diagram-group-body" ${isOpen ? "" : "hidden"}>
+            ${cardsHtml}
+          </div>
         </section>
       `;
     }).join("") + `<div id="diag-empty-state" class="diagram-empty" hidden>No lecture diagrams match this filter. Try searching for a cipher, protocol, or lecture number (for example: AES, DES, RSA, Diffie-Hellman, S-box, Hash).</div>`;
@@ -452,7 +504,7 @@
     let totalCount = 0;
     let visibleCount = 0;
 
-    groups.forEach((grp) => {
+    groups.forEach((grp, idx) => {
       let grpVisible = 0;
       grp.querySelectorAll(".diagram-card").forEach((card) => {
         totalCount++;
@@ -465,7 +517,18 @@
         }
       });
       grp.hidden = grpVisible === 0;
+      if (terms.length > 0 && grpVisible > 0) {
+        setDiagramGroupOpen(grp, true);
+      } else if (terms.length === 0) {
+        setDiagramGroupOpen(grp, idx === 0);
+      }
     });
+
+    if (terms.length === 0 && DIAGRAMS[0]) {
+      updateDiagramQuickBarActive(DIAGRAMS[0].lectureId);
+    } else {
+      updateDiagramQuickBarActive(null);
+    }
 
     const emptyEl = document.getElementById("diag-empty-state");
     if (emptyEl) emptyEl.hidden = visibleCount > 0;
@@ -695,6 +758,7 @@
     });
 
     els.sectionIndicator.textContent = TAB_LABELS[tabName];
+    closeMobileTools();
     renderSidebar();
     if (!skipScrollReset) {
       window.scrollTo({ top: 0, behavior: "auto" });
@@ -723,8 +787,11 @@
         filterDiagrams("");
       }
       if (lectureId) {
+        const grp = document.getElementById(lectureId);
+        if (grp) setDiagramGroupOpen(grp, true);
         state.expandedDiagramLectures.add(lectureId);
         renderSidebar();
+        updateDiagramQuickBarActive(lectureId);
       }
     }
 
@@ -900,8 +967,49 @@
     updateSidebarToggleLabel();
   }
 
+  /* ---------- Smart Auto-Compact Sticky Header on Scroll ---------- */
+  let lastScrollY = 0;
+
+  function syncHeaderMetrics() {
+    if (!els.siteHeader || !els.headerTop) return;
+    const topHeight = els.headerTop.offsetHeight || 42;
+    const padTop = 7;
+    els.siteHeader.style.setProperty("--header-hide-offset", `-${topHeight + padTop}px`);
+  }
+
+  function updateHeaderCompactOnScroll() {
+    if (!els.siteHeader) return;
+    const y = window.scrollY || document.documentElement.scrollTop;
+    if (
+      els.siteHeader.classList.contains("tools-open") ||
+      !els.searchResults.hidden ||
+      document.activeElement === els.globalSearch
+    ) {
+      els.siteHeader.classList.remove("header-compact");
+      lastScrollY = y;
+      return;
+    }
+    if (y <= 60) {
+      els.siteHeader.classList.remove("header-compact");
+    } else if (y > lastScrollY + 14 && y > 110) {
+      els.siteHeader.classList.add("header-compact");
+    } else if (y < lastScrollY - 14) {
+      els.siteHeader.classList.remove("header-compact");
+    }
+    lastScrollY = y;
+  }
+
+  function closeMobileTools() {
+    if (!els.siteHeader || !els.mobileToolsToggle) return;
+    els.siteHeader.classList.remove("tools-open");
+    els.mobileToolsToggle.setAttribute("aria-expanded", "false");
+    els.mobileToolsToggle.textContent = "Tools";
+    syncHeaderMetrics();
+  }
+
   /* ---------- Reading Progress & Scroll Highlighting ---------- */
   function updateReadingProgress() {
+    updateHeaderCompactOnScroll();
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
     const docHeight =
       document.documentElement.scrollHeight -
@@ -956,6 +1064,19 @@
       });
     });
 
+    // Mobile Tools Drawer Toggle
+    if (els.mobileToolsToggle && els.siteHeader) {
+      els.mobileToolsToggle.addEventListener("click", () => {
+        const open = els.siteHeader.classList.toggle("tools-open");
+        els.mobileToolsToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        els.mobileToolsToggle.textContent = open ? "Close" : "Tools";
+        if (open) {
+          els.siteHeader.classList.remove("header-compact");
+        }
+        syncHeaderMetrics();
+      });
+    }
+
     // Theme Toggle
     els.themeToggle.addEventListener("click", () => {
       const current = els.html.getAttribute("data-theme");
@@ -999,6 +1120,7 @@
         els.searchResults.hidden = true;
         els.globalSearch.setAttribute("aria-expanded", "false");
         closeMobileSidebar();
+        closeMobileTools();
       }
     });
 
@@ -1046,6 +1168,20 @@
           els.diagFilterInput.value = "";
           filterDiagrams("");
         }
+        const card = document.getElementById(diagLink.dataset.diagTarget);
+        if (card && card.dataset.diagLecture) {
+          const grp = document.getElementById(card.dataset.diagLecture);
+          if (grp) setDiagramGroupOpen(grp, true);
+          updateDiagramQuickBarActive(card.dataset.diagLecture);
+        }
+        closeMobileSidebar();
+        return;
+      }
+
+      const diagLecLink = e.target.closest("[data-diag-lecture-nav]");
+      if (diagLecLink) {
+        e.preventDefault();
+        switchDiagramLecture(diagLecLink.dataset.diagLectureNav);
         closeMobileSidebar();
         return;
       }
@@ -1091,6 +1227,38 @@
     els.diffFilterInput.addEventListener("input", (e) => filterComparisons(e.target.value));
     if (els.diagFilterInput) {
       els.diagFilterInput.addEventListener("input", (e) => filterDiagrams(e.target.value));
+    }
+    if (els.diagQuickBar) {
+      els.diagQuickBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-diag-switch]");
+        if (!btn) return;
+        switchDiagramLecture(btn.dataset.diagSwitch);
+      });
+    }
+    if (els.diagramsContainer) {
+      els.diagramsContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest(".diagram-group-toggle");
+        if (!btn) return;
+        const grp = btn.closest(".diagram-group");
+        const currentlyOpen = btn.getAttribute("aria-expanded") === "true";
+        setDiagramGroupOpen(grp, !currentlyOpen);
+      });
+    }
+    if (els.diagExpandAll) {
+      els.diagExpandAll.addEventListener("click", () => {
+        els.diagramsContainer
+          .querySelectorAll(".diagram-group")
+          .forEach((g) => setDiagramGroupOpen(g, true));
+        updateDiagramQuickBarActive(null);
+      });
+    }
+    if (els.diagCollapseAll) {
+      els.diagCollapseAll.addEventListener("click", () => {
+        els.diagramsContainer
+          .querySelectorAll(".diagram-group")
+          .forEach((g) => setDiagramGroupOpen(g, false));
+        updateDiagramQuickBarActive(null);
+      });
     }
     window.addEventListener("beforeprint", () => {
       document.querySelectorAll(".diagram-img").forEach((img) => {
@@ -1140,6 +1308,7 @@
     // Scroll Progress & Responsive Sidebar Label
     window.addEventListener("scroll", updateReadingProgress, { passive: true });
     window.addEventListener("resize", () => {
+      syncHeaderMetrics();
       updateReadingProgress();
       updateSidebarToggleLabel();
     });
@@ -1157,6 +1326,7 @@
     buildSearchIndex();
     renderSidebar();
     bindEvents();
+    syncHeaderMetrics();
     updateReadingProgress();
   }
 

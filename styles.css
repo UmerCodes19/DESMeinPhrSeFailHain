@@ -23,7 +23,7 @@
   --font-mono: "IBM Plex Mono", "JetBrains Mono", Consolas, "Courier New", ui-monospace, monospace;
 
   /* Layout Metrics */
-  --header-height: 98px;
+  --header-height: 78px;
   --sidebar-width: 272px;
   --measure: 72ch;
   --wide-measure: 960px;
@@ -51,7 +51,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
-  scroll-padding-top: 116px;
+  scroll-padding-top: 92px;
 }
 
 body {
@@ -109,52 +109,58 @@ body {
   z-index: 1000;
   background-color: var(--bg-paper);
   border-bottom: 1px solid var(--border);
+  transition: transform 0.18s ease;
+}
+
+.site-header.header-compact:not(.tools-open) {
+  transform: translateY(var(--header-hide-offset, -42px));
 }
 
 .header-inner {
   max-width: 1380px;
   margin: 0 auto;
-  padding: 12px 24px 0 24px;
+  padding: 7px 20px 0 20px;
 }
 
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 
 .brand-group {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .course-brand {
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: 17.5px;
   font-weight: 600;
   color: var(--text-primary);
   text-decoration: none;
   letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .section-indicator {
-  font-size: 12px;
+  font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
   border-left: 1px solid var(--border);
-  padding-left: 12px;
+  padding-left: 10px;
 }
 
 .header-utilities {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -163,8 +169,8 @@ body {
   border: 1px solid var(--border);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 13px;
-  padding: 6px 11px;
+  font-size: 12.5px;
+  padding: 4px 9px;
   cursor: pointer;
   line-height: 1.3;
 }
@@ -187,12 +193,12 @@ body {
 
 .search-input, .inline-search {
   font-family: var(--font-sans);
-  font-size: 13.5px;
-  padding: 6px 10px;
+  font-size: 13px;
+  padding: 4px 9px;
   border: 1px solid var(--border);
   background-color: var(--bg);
   color: var(--text-primary);
-  width: 240px;
+  width: 210px;
 }
 
 .search-input:focus, .inline-search:focus {
@@ -281,19 +287,24 @@ body {
 .primary-tabs {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   border-top: 1px solid var(--border);
-  padding-top: 2px;
+  padding-top: 0;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.primary-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
-  padding: 10px 2px 9px 2px;
+  padding: 7px 2px 6px 2px;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
@@ -528,10 +539,13 @@ body {
   border: 1px solid var(--border);
   padding: 3px 8px;
   background-color: var(--bg);
+  cursor: pointer;
 }
 
-.lecture-jump-link:hover {
-  color: var(--text-primary);
+.lecture-jump-link:hover,
+.lecture-jump-link.active {
+  color: var(--bg-paper);
+  background-color: var(--text-primary);
   border-color: var(--text-primary);
 }
 
@@ -1134,41 +1148,64 @@ body.revision-focus .definition-box {
 }
 
 /* ==========================================================================
-   Tab 4: Extracted Lecture Diagrams
+   Tab 4: Extracted Lecture Diagrams (Collapsible Lecture-Wise Accordions)
    ========================================================================== */
 .diag-count-label {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
+  align-self: center;
+  margin-right: 4px;
 }
 
 .diagram-group {
   max-width: var(--wide-measure);
-  margin-bottom: 52px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-paper);
 }
 
 .diagram-group[hidden] {
   display: none;
 }
 
-.diagram-group-header {
+.diagram-group-toggle {
+  width: 100%;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-bottom: 8px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--text-primary);
+  gap: 14px;
+  text-align: left;
+  background-color: var(--surface);
+  border: 0;
+  padding: 14px 18px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.diagram-group-toggle:hover {
+  background-color: var(--surface-strong);
+}
+
+.diagram-group-toggle[aria-expanded="true"] {
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .diagram-group-title {
   font-family: var(--font-serif);
-  font-size: 25px;
-  line-height: 1.25;
+  font-size: 20px;
+  line-height: 1.28;
   font-weight: 600;
   margin: 0;
   color: var(--text-primary);
+}
+
+.diagram-group-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
 }
 
 .diagram-group-count {
@@ -1177,11 +1214,19 @@ body.revision-focus .definition-box {
   color: var(--text-muted);
 }
 
+.diagram-group-body {
+  padding: 18px 18px 4px 18px;
+}
+
+.diagram-group-body[hidden] {
+  display: none;
+}
+
 .diagram-card {
   border: 1px solid var(--border);
   background-color: var(--bg-paper);
-  margin-bottom: 28px;
-  padding: 20px 22px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
 }
 
 .diagram-card[hidden] {
@@ -1301,32 +1346,98 @@ body.revision-focus .definition-box {
 }
 
 @media (max-width: 860px) {
+  html {
+    scroll-padding-top: 86px;
+  }
+
   .mobile-only {
-    display: inline-block;
+    display: inline-flex;
+  }
+
+  .brand-full,
+  .section-indicator {
+    display: none;
   }
 
   .header-inner {
-    padding: 10px 14px 0 14px;
+    padding: 6px 12px 0 12px;
+  }
+
+  .header-top {
+    padding-bottom: 6px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .course-brand {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .mobile-header-actions {
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .header-utilities {
+    display: none;
+    width: 100%;
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .site-header.tools-open .header-utilities {
+    display: flex;
+  }
+
+  .header-utilities .search-wrapper {
+    width: 100%;
+  }
+
+  .header-utilities .search-input {
+    width: 100%;
+  }
+
+  .search-results {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
   }
 
   .primary-tabs {
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .tab-btn {
-    font-size: 13px;
-    padding: 8px 0 7px 0;
+    font-size: 12px;
+    padding: 7px 0 6px 0;
+    flex-shrink: 0;
+  }
+
+  .site-header:not(.tools-open) .print-solutions-toggle {
+    display: none;
   }
 
   .print-solutions-toggle {
     margin-left: 0;
     font-size: 12px;
-    padding: 4px 0 8px 0;
-  }
-
-  .search-input {
-    width: 165px;
+    padding: 4px 0 6px 0;
+    flex-shrink: 0;
   }
 
   .sidebar {
@@ -1348,15 +1459,15 @@ body.revision-focus .definition-box {
   }
 
   .main-content {
-    padding: 24px 18px 56px 18px;
+    padding: 20px 14px 56px 14px;
   }
 
   .main-title {
-    font-size: 30px;
+    font-size: 28px;
   }
 
   .lecture-title {
-    font-size: 24px;
+    font-size: 23px;
   }
 
   .guidance-grid,
@@ -1364,12 +1475,27 @@ body.revision-focus .definition-box {
     grid-template-columns: 1fr;
   }
 
+  .diagram-group-toggle {
+    padding: 12px 14px;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .diagram-group-title {
+    font-size: 17px;
+  }
+
+  .diagram-group-body {
+    padding: 12px 12px 2px 12px;
+  }
+
   .diagram-card {
-    padding: 14px;
+    padding: 12px;
+    margin-bottom: 16px;
   }
 
   .diagram-figure {
-    padding: 10px;
+    padding: 8px;
   }
 }
 
@@ -1442,7 +1568,8 @@ body.revision-focus .definition-box {
     display: none !important;
   }
 
-  .comparison-body[hidden] {
+  .comparison-body[hidden],
+  .diagram-group-body[hidden] {
     display: block !important;
   }
 

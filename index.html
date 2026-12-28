@@ -16,11 +16,14 @@
       <div class="header-top">
         <div class="brand-group">
           <button type="button" id="sidebar-toggle" class="text-control" aria-expanded="true" aria-controls="sidebar-nav" title="Collapse or expand lecture sidebar (press [)">Hide Sidebar</button>
-          <a href="#top" class="course-brand" id="course-brand-link">CEN-451: Data Encryption &amp; Security</a>
+          <a href="#top" class="course-brand" id="course-brand-link">CEN-451<span class="brand-full">: Data Encryption &amp; Security</span></a>
           <span class="section-indicator" id="section-indicator" aria-live="polite">Theory &amp; Notes</span>
+          <div class="mobile-header-actions mobile-only">
+            <button type="button" id="mobile-tools-toggle" class="text-control" aria-expanded="false" aria-controls="header-utilities">Tools</button>
+          </div>
         </div>
 
-        <div class="header-utilities">
+        <div class="header-utilities" id="header-utilities">
           <div class="search-wrapper" role="search">
             <label for="global-search" class="sr-only">Search across lectures, comparisons, formulas, numericals, and diagrams</label>
             <input
@@ -132,6 +135,8 @@
             <input type="search" id="diag-filter-input" class="inline-search" placeholder="Filter diagrams by topic, cipher, or lecture...">
             <div class="toolbar-actions">
               <span class="diag-count-label" id="diag-visible-count">Showing 64 of 64 diagrams</span>
+              <button type="button" id="diag-expand-all" class="text-control">Expand All</button>
+              <button type="button" id="diag-collapse-all" class="text-control">Collapse All</button>
             </div>
           </div>
         </header>
