@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN-451: Data Encryption &amp; Security | Examination Study Textbook</title>
+  <meta name="description" content="Complete offline-capable, printable academic examination textbook for CEN-451: Data Encryption &amp; Security.">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="print-include-solutions">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <button type="button" id="sidebar-toggle" class="text-control" aria-expanded="true" aria-controls="sidebar-nav" title="Collapse or expand lecture sidebar (press [)">Hide Sidebar</button>
+          <a href="#top" class="course-brand" id="course-brand-link">CEN-451: Data Encryption &amp; Security</a>
+          <span class="section-indicator" id="section-indicator" aria-live="polite">Theory &amp; Notes</span>
+        </div>
+
+        <div class="header-utilities">
+          <div class="search-wrapper" role="search">
+            <label for="global-search" class="sr-only">Search across lectures, comparisons, formulas, and numericals</label>
+            <input
+              type="search"
+              id="global-search"
+              class="search-input"
+              placeholder="Search course (press /)"
+              autocomplete="off"
+              aria-expanded="false"
+              aria-controls="search-results"
+            >
+            <div id="search-results" class="search-results" role="region" aria-label="Search results" hidden></div>
+          </div>
+
+          <button type="button" id="revision-toggle" class="text-control" aria-pressed="false" title="Highlight exam definitions, key parameters, and exam tips">Revision Focus: Off</button>
+          <button type="button" id="theme-toggle" class="text-control" aria-label="Toggle dark or light color theme">Dark Mode</button>
+          <button type="button" id="print-trigger" class="text-control">Print / PDF</button>
+        </div>
+      </div>
+
+      <nav class="primary-tabs" role="tablist" aria-label="Primary study sections">
+        <button type="button" role="tab" id="tab-theory" class="tab-btn" aria-selected="true" aria-controls="panel-theory" data-tab="theory">Theory &amp; Notes</button>
+        <button type="button" role="tab" id="tab-differences" class="tab-btn" aria-selected="false" aria-controls="panel-differences" data-tab="differences">Differences</button>
+        <button type="button" role="tab" id="tab-numericals" class="tab-btn" aria-selected="false" aria-controls="panel-numericals" data-tab="numericals">Formulas &amp; Numericals</button>
+        <label class="print-solutions-toggle" for="print-solutions-checkbox" title="Choose whether hidden practice solutions appear when printing or exporting PDF">
+          <input type="checkbox" id="print-solutions-checkbox" checked>
+          <span>Print Solutions</span>
+        </label>
+      </nav>
+    </div>
+    <div class="reading-progress-track" aria-hidden="true">
+      <div class="reading-progress-bar" id="reading-progress-bar"></div>
+    </div>
+  </header>
+
+  <div class="page-shell" id="top">
+    <aside id="sidebar-nav" class="sidebar" aria-label="Lecture and section navigation">
+      <div class="sidebar-header">
+        <span class="sidebar-title" id="sidebar-heading">Syllabus Contents</span>
+        <button type="button" id="mobile-nav-close" class="text-control mobile-only">Close</button>
+      </div>
+      <nav id="sidebar-list" class="sidebar-list"></nav>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div class="print-masthead" aria-hidden="true">
+        <div class="print-course-code">CEN-451: DATA ENCRYPTION &amp; SECURITY</div>
+        <div class="print-subtitle">Complete Examination Study Textbook (Lectures 1 to 12, Bahria University)</div>
+      </div>
+
+      <!-- TAB 1: THEORY & NOTES -->
+      <section id="panel-theory" class="tab-panel" role="tabpanel" aria-labelledby="tab-theory">
+        <header class="page-intro">
+          <p class="eyebrow">Department of Software Engineering, Bahria University (CEN-451)</p>
+          <h1 class="main-title">Data Encryption &amp; Security</h1>
+          <p class="intro-meta" id="theory-stats">12 Sequential Lectures | 60 Core Concepts | 351 Source Slides Audited</p>
+          <div class="lecture-filter-bar" id="lecture-quick-bar" aria-label="Jump to lecture"></div>
+        </header>
+        <div id="theory-container"></div>
+      </section>
+
+      <!-- TAB 2: DIFFERENCES -->
+      <section id="panel-differences" class="tab-panel" role="tabpanel" aria-labelledby="tab-differences" hidden>
+        <header class="page-intro">
+          <p class="eyebrow">Structured Examination Revision</p>
+          <h1 class="main-title">Differences &amp; Comparisons</h1>
+          <p class="intro-meta" id="diff-stats">33 Multi-Criteria Comparisons Across 6 Syllabus Domains</p>
+          <div class="panel-toolbar">
+            <label for="diff-filter-input" class="sr-only">Filter comparisons</label>
+            <input type="search" id="diff-filter-input" class="inline-search" placeholder="Filter comparisons by topic, cipher, or term...">
+            <div class="toolbar-actions">
+              <button type="button" id="diff-expand-all" class="text-control">Expand All</button>
+              <button type="button" id="diff-collapse-all" class="text-control">Collapse All</button>
+            </div>
+          </div>
+        </header>
+        <div id="differences-container"></div>
+      </section>
+
+      <!-- TAB 3: FORMULAS & NUMERICALS -->
+      <section id="panel-numericals" class="tab-panel" role="tabpanel" aria-labelledby="tab-numericals" hidden>
+        <header class="page-intro">
+          <p class="eyebrow">Algorithmic Procedures &amp; Verified Calculations</p>
+          <h1 class="main-title">Formulas &amp; Worked Numericals</h1>
+          <p class="intro-meta" id="num-stats">31 Reference Formulas | 15 Step-by-Step Numerical Modules with Practice Solutions</p>
+          <div class="panel-toolbar">
+            <div class="toolbar-actions">
+              <button type="button" id="num-show-all-solutions" class="text-control">Show All Solutions</button>
+              <button type="button" id="num-hide-all-solutions" class="text-control">Hide All Solutions</button>
+            </div>
+          </div>
+        </header>
+        <section id="master-cheatsheet" class="cheatsheet-section" aria-labelledby="cheatsheet-heading"></section>
+        <div id="numericals-container"></div>
+      </section>
+
+      <footer class="site-footer">
+        <p>CEN-451: Data Encryption &amp; Security Study Publication. Reconstructed from all 12 official course lecture decks (351 slides/pages audited and mathematically verified). Works completely offline.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Offline-safe local KaTeX & data scripts (zero CDN or server dependencies) -->
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="content/theory.js"></script>
+  <script src="content/differences.js"></script>
+  <script src="content/numericals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
