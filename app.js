@@ -9,11 +9,13 @@
   const THEORY = window.CEN451_THEORY || [];
   const DIFFERENCES = window.CEN451_DIFFERENCES || [];
   const NUMERICALS = window.CEN451_NUMERICALS || { cheatSheet: [], modules: [] };
+  const DIAGRAMS = window.CEN451_DIAGRAMS || [];
 
   const state = {
     activeTab: "theory",
     searchIndex: [],
-    expandedLectures: new Set(["lec-01"])
+    expandedLectures: new Set(["lec-01"]),
+    expandedDiagramLectures: new Set(["diag-lec-01"])
   };
 
   /* ---------- DOM References ---------- */
@@ -25,7 +27,8 @@
     panels: {
       theory: document.getElementById("panel-theory"),
       differences: document.getElementById("panel-differences"),
-      numericals: document.getElementById("panel-numericals")
+      numericals: document.getElementById("panel-numericals"),
+      diagrams: document.getElementById("panel-diagrams")
     },
     sidebar: document.getElementById("sidebar-nav"),
     sidebarHeading: document.getElementById("sidebar-heading"),
@@ -49,7 +52,11 @@
     masterCheatsheet: document.getElementById("master-cheatsheet"),
     numericalsContainer: document.getElementById("numericals-container"),
     numShowAll: document.getElementById("num-show-all-solutions"),
-    numHideAll: document.getElementById("num-hide-all-solutions")
+    numHideAll: document.getElementById("num-hide-all-solutions"),
+    diagramsContainer: document.getElementById("diagrams-container"),
+    diagQuickBar: document.getElementById("diag-quick-bar"),
+    diagFilterInput: document.getElementById("diag-filter-input"),
+    diagVisibleCount: document.getElementById("diag-visible-count")
   };
 
   /* ---------- Utilities ---------- */
@@ -358,6 +365,115 @@
       .join("");
   }
 
+  /* ---------- Render Tab 4: Extracted Lecture Diagrams ---------- */
+  function renderDiagrams() {
+    if (!els.diagramsContainer) return;
+
+    const totalDiagrams = DIAGRAMS.reduce((acc, g) => acc + g.items.length, 0);
+
+    if (els.diagQuickBar) {
+      els.diagQuickBar.innerHTML = DIAGRAMS.map((grp) => {
+        const nums = grp.lectureLabel.match(/\d+/g);
+        const shortLabel = nums && nums.length > 1
+          ? `L${nums.join(" & L")} (${grp.items.length})`
+          : nums
+            ? `L${nums[0]} (${grp.items.length})`
+            : grp.lectureLabel;
+        return `<a class="lecture-jump-link" href="#${escapeHtml(grp.lectureId)}">${escapeHtml(shortLabel)}</a>`;
+      }).join("");
+    }
+
+    els.diagramsContainer.innerHTML = DIAGRAMS.map((grp) => {
+      const cardsHtml = grp.items
+        .map((item) => {
+          const searchBlob = [
+            grp.lectureLabel,
+            item.title,
+            item.slideRef,
+            item.romanUrdu,
+            item.keyTakeaway
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          return `
+            <article class="diagram-card" id="${escapeHtml(item.id)}" data-diag-lecture="${escapeHtml(grp.lectureId)}" data-search-text="${escapeHtml(searchBlob)}">
+              <header class="diagram-head">
+                <h3 class="diagram-title">${escapeHtml(item.title)}</h3>
+                <span class="diagram-ref">${escapeHtml(item.slideRef)}</span>
+              </header>
+
+              <figure class="diagram-figure">
+                <img
+                  class="diagram-img"
+                  src="${escapeHtml(item.image)}"
+                  alt="${escapeHtml(item.title)} (${escapeHtml(item.slideRef)})"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <figcaption class="diagram-caption">Figure Source: ${escapeHtml(item.slideRef)} | ${escapeHtml(item.title)}</figcaption>
+              </figure>
+
+              <div class="diagram-explanation">
+                <p class="block-label">Roman Urdu Explanation</p>
+                <p class="roman-urdu-text">${escapeHtml(item.romanUrdu)}</p>
+              </div>
+
+              <div class="diagram-takeaway">
+                <span class="takeaway-label">Exam Key Takeaway</span>
+                ${escapeHtml(item.keyTakeaway)}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      return `
+        <section class="diagram-group" id="${escapeHtml(grp.lectureId)}" aria-labelledby="heading-${escapeHtml(grp.lectureId)}">
+          <header class="diagram-group-header">
+            <h2 class="diagram-group-title" id="heading-${escapeHtml(grp.lectureId)}">${escapeHtml(grp.lectureLabel)}</h2>
+            <span class="diagram-group-count">${grp.items.length} diagram${grp.items.length === 1 ? "" : "s"}</span>
+          </header>
+          ${cardsHtml}
+        </section>
+      `;
+    }).join("") + `<div id="diag-empty-state" class="diagram-empty" hidden>No lecture diagrams match this filter. Try searching for a cipher, protocol, or lecture number (for example: AES, DES, RSA, Diffie-Hellman, S-box, Hash).</div>`;
+
+    if (els.diagVisibleCount) {
+      els.diagVisibleCount.textContent = `Showing ${totalDiagrams} of ${totalDiagrams} diagrams`;
+    }
+  }
+
+  function filterDiagrams(query) {
+    if (!els.diagramsContainer) return;
+    const q = query.trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    const groups = els.diagramsContainer.querySelectorAll(".diagram-group");
+    let totalCount = 0;
+    let visibleCount = 0;
+
+    groups.forEach((grp) => {
+      let grpVisible = 0;
+      grp.querySelectorAll(".diagram-card").forEach((card) => {
+        totalCount++;
+        const hay = card.dataset.searchText || "";
+        const match = terms.length === 0 || terms.every((t) => hay.includes(t));
+        card.hidden = !match;
+        if (match) {
+          grpVisible++;
+          visibleCount++;
+        }
+      });
+      grp.hidden = grpVisible === 0;
+    });
+
+    const emptyEl = document.getElementById("diag-empty-state");
+    if (emptyEl) emptyEl.hidden = visibleCount > 0;
+    if (els.diagVisibleCount) {
+      els.diagVisibleCount.textContent = `Showing ${visibleCount} of ${totalCount} diagrams`;
+    }
+  }
+
   /* ---------- Render Context-Aware Sidebar ---------- */
   function renderSidebar() {
     if (state.activeTab === "theory") {
@@ -397,7 +513,7 @@
           </div>
         `;
       }).join("");
-    } else {
+    } else if (state.activeTab === "numericals") {
       els.sidebarHeading.textContent = "Formulas & Numericals";
       const modHtml = NUMERICALS.modules
         .map(
@@ -411,6 +527,28 @@
         </div>
         ${modHtml}
       `;
+    } else {
+      const totalDiag = DIAGRAMS.reduce((acc, g) => acc + g.items.length, 0);
+      els.sidebarHeading.textContent = `Diagrams (${totalDiag})`;
+      els.sidebarList.innerHTML = DIAGRAMS.map((grp) => {
+        const expanded = state.expandedDiagramLectures.has(grp.lectureId);
+        const subId = `sub-${grp.lectureId}`;
+        const subHtml = grp.items
+          .map(
+            (item) =>
+              `<li><a class="sidebar-sublink" href="#${escapeHtml(item.id)}" data-diag-target="${escapeHtml(item.id)}">${escapeHtml(item.title)}</a></li>`
+          )
+          .join("");
+        return `
+          <div class="sidebar-group">
+            <div class="sidebar-lecture-row">
+              <a class="sidebar-lecture-link" href="#${escapeHtml(grp.lectureId)}" data-diag-lecture-nav="${escapeHtml(grp.lectureId)}">${escapeHtml(grp.lectureLabel)} (${grp.items.length})</a>
+              <button type="button" class="sidebar-expand-btn" aria-expanded="${expanded ? "true" : "false"}" aria-controls="${subId}" data-toggle-diag-lec="${escapeHtml(grp.lectureId)}" aria-label="Toggle diagrams for ${escapeHtml(grp.lectureLabel)}">${expanded ? "[-]" : "[+]"}</button>
+            </div>
+            <ul id="${subId}" class="sidebar-sublist" ${expanded ? "" : "hidden"}>${subHtml}</ul>
+          </div>
+        `;
+      }).join("");
     }
   }
 
@@ -509,6 +647,28 @@
       });
     });
 
+    DIAGRAMS.forEach((grp) => {
+      grp.items.forEach((item) => {
+        const text = [
+          grp.lectureLabel,
+          item.title,
+          item.slideRef,
+          item.romanUrdu,
+          item.keyTakeaway
+        ].join(" ");
+        idx.push({
+          tab: "diagrams",
+          tabLabel: "Diagrams",
+          sourceLabel: item.slideRef,
+          targetId: item.id,
+          lectureId: grp.lectureId,
+          title: item.title,
+          snippet: item.romanUrdu,
+          haystack: text.toLowerCase()
+        });
+      });
+    });
+
     state.searchIndex = idx;
   }
 
@@ -516,7 +676,8 @@
   const TAB_LABELS = {
     theory: "Theory & Notes",
     differences: "Differences",
-    numericals: "Formulas & Numericals"
+    numericals: "Formulas & Numericals",
+    diagrams: "Diagrams"
   };
 
   function switchTab(tabName, skipScrollReset) {
@@ -553,6 +714,17 @@
       const card = document.getElementById(targetId);
       if (card) {
         setComparisonOpen(card, true);
+      }
+    }
+
+    if (tabName === "diagrams") {
+      if (els.diagFilterInput && els.diagFilterInput.value.trim()) {
+        els.diagFilterInput.value = "";
+        filterDiagrams("");
+      }
+      if (lectureId) {
+        state.expandedDiagramLectures.add(lectureId);
+        renderSidebar();
       }
     }
 
@@ -751,6 +923,20 @@
           a.classList.toggle("active", a.dataset.lectureNav === currentId);
         });
       }
+    } else if (state.activeTab === "diagrams" && els.diagramsContainer) {
+      const groups = els.diagramsContainer.querySelectorAll(".diagram-group:not([hidden])");
+      let currentId = groups[0] ? groups[0].id : null;
+      groups.forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 160) {
+          currentId = sec.id;
+        }
+      });
+      if (currentId) {
+        els.sidebarList.querySelectorAll(".sidebar-lecture-link").forEach((a) => {
+          a.classList.toggle("active", a.dataset.diagLectureNav === currentId);
+        });
+      }
     }
   }
 
@@ -836,6 +1022,34 @@
         return;
       }
 
+      const diagToggleBtn = e.target.closest("[data-toggle-diag-lec]");
+      if (diagToggleBtn) {
+        const lecId = diagToggleBtn.dataset.toggleDiagLec;
+        const sub = document.getElementById(`sub-${lecId}`);
+        if (state.expandedDiagramLectures.has(lecId)) {
+          state.expandedDiagramLectures.delete(lecId);
+          sub.hidden = true;
+          diagToggleBtn.setAttribute("aria-expanded", "false");
+          diagToggleBtn.textContent = "[+]";
+        } else {
+          state.expandedDiagramLectures.add(lecId);
+          sub.hidden = false;
+          diagToggleBtn.setAttribute("aria-expanded", "true");
+          diagToggleBtn.textContent = "[-]";
+        }
+        return;
+      }
+
+      const diagLink = e.target.closest("[data-diag-target]");
+      if (diagLink) {
+        if (els.diagFilterInput && els.diagFilterInput.value.trim()) {
+          els.diagFilterInput.value = "";
+          filterDiagrams("");
+        }
+        closeMobileSidebar();
+        return;
+      }
+
       const cmpLink = e.target.closest("[data-open-cmp]");
       if (cmpLink) {
         const card = document.getElementById(cmpLink.dataset.openCmp);
@@ -875,6 +1089,14 @@
     });
 
     els.diffFilterInput.addEventListener("input", (e) => filterComparisons(e.target.value));
+    if (els.diagFilterInput) {
+      els.diagFilterInput.addEventListener("input", (e) => filterDiagrams(e.target.value));
+    }
+    window.addEventListener("beforeprint", () => {
+      document.querySelectorAll(".diagram-img").forEach((img) => {
+        img.loading = "eager";
+      });
+    });
     els.diffExpandAll.addEventListener("click", () => {
       els.differencesContainer
         .querySelectorAll(".comparison-card")
@@ -930,6 +1152,7 @@
     renderTheory();
     renderDifferences();
     renderNumericals();
+    renderDiagrams();
     renderLatexIn(document.getElementById("main-content"));
     buildSearchIndex();
     renderSidebar();

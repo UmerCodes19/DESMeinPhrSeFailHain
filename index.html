@@ -22,7 +22,7 @@
 
         <div class="header-utilities">
           <div class="search-wrapper" role="search">
-            <label for="global-search" class="sr-only">Search across lectures, comparisons, formulas, and numericals</label>
+            <label for="global-search" class="sr-only">Search across lectures, comparisons, formulas, numericals, and diagrams</label>
             <input
               type="search"
               id="global-search"
@@ -45,6 +45,7 @@
         <button type="button" role="tab" id="tab-theory" class="tab-btn" aria-selected="true" aria-controls="panel-theory" data-tab="theory">Theory &amp; Notes</button>
         <button type="button" role="tab" id="tab-differences" class="tab-btn" aria-selected="false" aria-controls="panel-differences" data-tab="differences">Differences</button>
         <button type="button" role="tab" id="tab-numericals" class="tab-btn" aria-selected="false" aria-controls="panel-numericals" data-tab="numericals">Formulas &amp; Numericals</button>
+        <button type="button" role="tab" id="tab-diagrams" class="tab-btn" aria-selected="false" aria-controls="panel-diagrams" data-tab="diagrams">Diagrams</button>
         <label class="print-solutions-toggle" for="print-solutions-checkbox" title="Choose whether hidden practice solutions appear when printing or exporting PDF">
           <input type="checkbox" id="print-solutions-checkbox" checked>
           <span>Print Solutions</span>
@@ -119,6 +120,24 @@
         <div id="numericals-container"></div>
       </section>
 
+      <!-- TAB 4: DIAGRAMS -->
+      <section id="panel-diagrams" class="tab-panel" role="tabpanel" aria-labelledby="tab-diagrams" hidden>
+        <header class="page-intro">
+          <p class="eyebrow">Extracted Visual Architecture &amp; Process Figures</p>
+          <h1 class="main-title">Lecture Diagrams &amp; Roman Urdu Guide</h1>
+          <p class="intro-meta" id="diag-stats">64 Extracted Technical Diagrams Across Lectures 1 to 12 | Clear Roman Urdu Walkthroughs</p>
+          <div class="lecture-filter-bar" id="diag-quick-bar" aria-label="Jump to lecture diagrams"></div>
+          <div class="panel-toolbar">
+            <label for="diag-filter-input" class="sr-only">Filter lecture diagrams</label>
+            <input type="search" id="diag-filter-input" class="inline-search" placeholder="Filter diagrams by topic, cipher, or lecture...">
+            <div class="toolbar-actions">
+              <span class="diag-count-label" id="diag-visible-count">Showing 64 of 64 diagrams</span>
+            </div>
+          </div>
+        </header>
+        <div id="diagrams-container"></div>
+      </section>
+
       <footer class="site-footer">
         <p>CEN-451: Data Encryption &amp; Security Study Publication. Reconstructed from all 12 official course lecture decks (351 slides/pages audited and mathematically verified). Works completely offline.</p>
       </footer>
@@ -131,6 +150,7 @@
   <script src="content/theory.js"></script>
   <script src="content/differences.js"></script>
   <script src="content/numericals.js"></script>
+  <script src="content/diagrams.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
